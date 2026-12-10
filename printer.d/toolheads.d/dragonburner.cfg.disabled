@@ -1,39 +1,44 @@
-#   Extruder and probe on the SB2209 (EBBCan) toolhead
+#   Extruder and probe on the SB2209 toolhead
+
+[mcu ebb36_1]
+canbus_uuid: 61d24af6b61f						# SB2209 RP2040 toolhead (CAN)
+
+[temperature_sensor EBB36_1_MCU]
+sensor_type: temperature_mcu
+sensor_mcu: ebb36_1
 
 [extruder]
-step_pin: EBBCan:gpio18
-dir_pin: EBBCan:gpio19
-enable_pin: !EBBCan:gpio17
+step_pin: ebb36_1:PD0
+dir_pin: ebb36_1:PD1
+enable_pin: !ebb36_1:PD2
 microsteps: 16
-rotation_distance: 22.942000398387
-gear_ratio: 50:10
+rotation_distance: 4.655763
+#gear_ratio: 7.5:1
 nozzle_diameter: 0.400
 filament_diameter: 1.750
-heater_pin: EBBCan:gpio7
+heater_pin: ebb36_1:PB13
 min_temp: 0
 max_temp: 300
 max_extrude_only_distance: 105
 max_extrude_cross_section: 2
-sensor_type: MAX31865
-sensor_pin: EBBCan:gpio9
-spi_software_sclk_pin: EBBCan:gpio10
-spi_software_mosi_pin: EBBCan:gpio8
-spi_software_miso_pin: EBBCan:gpio11
-rtd_nominal_r: 100
-rtd_reference_r: 430
-rtd_num_of_wires: 2
-pressure_advance: 0.045
+sensor_type: Generic 3950
+sensor_pin: ebb36_1:PA3
+# rtd_nominal_r: 100
+# rtd_reference_r: 430
+# rtd_num_of_wires: 2
+# pressure_advance: 0.045
 
 [tmc2209 extruder]
-uart_pin: EBBCan:gpio20
+uart_pin: ebb36_1:PA15
 run_current: 0.65 # moons-cse14hra1l410a has rated current of 1.0A
 stealthchop_threshold: 0 # Use SpreadCycle
 
 [probe]
-pin: ^EBBCan:gpio22
+pin: ^ebb36_1:PB6
 x_offset: 0
 y_offset: 0
 #z_offset lives in the SAVE_CONFIG block (managed by PROBE_CALIBRATE)
+z_offset: 0
 lift_speed: 30
 samples: 2
 samples_tolerance: 0.05
@@ -54,3 +59,31 @@ activate_gcode:
             TEMPERATURE_WAIT SENSOR=extruder MAXIMUM={ MAX_TEMP }
         {% endif %}
     {% endif %}
+
+# # part cooling fan
+[fan]
+#	Top 5015 blower fan on StealthBurner
+pin: ebb36_1:PA1
+
+[heater_fan hotend_fan]
+#	Bottom 4010 axial fan on StealthBurner
+pin: ebb36_1:PA0
+heater: extruder
+heater_temp: 50.0
+
+[neopixel toolhead_light]
+pin: ebb36_1:PD3
+chain_count: 3
+color_order: GRBW
+initial_WHITE: 1
+
+[adxl345]
+cs_pin: ebb36_1:PB12
+spi_software_sclk_pin: ebb36_1:PB10
+spi_software_mosi_pin: ebb36_1:PB11
+spi_software_miso_pin: ebb36_1:PB2
+axes_map: z,-y,x
+
+[resonance_tester]
+accel_chip: adxl345
+probe_points: 175, 175, 20  # Center of the 350mm bed
